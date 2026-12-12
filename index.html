@@ -204,14 +204,18 @@ function dayBuild(ds){
   const hasSt=d.st&&d.st[id]!=null;
   if(hasSt){
    s=Math.max(0,Math.min(1439,Math.round(+d.st[id]||0)));
-   if(sh.w&&s>=sh.w[0]&&s<sh.w[1])s=sh.w[1];
+   s=Math.max(s,cursor);
   }else{
-   if(sh.w&&!workPlaced&&cursor+u>sh.w[0])placeWork();
-   if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
    s=cursor;
   }
+  if(sh.w){
+   if(!workPlaced&&s>=sh.w[0]&&s<sh.w[1])s=sh.w[1];
+   if(!workPlaced&&s<sh.w[0]&&s+u>sh.w[0]){placeWork();s=Math.max(s,sh.w[1])}
+   if(workPlaced&&s<sh.w[1])s=sh.w[1];
+   if(!workPlaced&&s>=sh.w[1])placeWork();
+  }
   rec.blocks.push({id,n:nameOf(d,id,C[id].n),p:C[id].p,s,e:s+u,u,fix:C[id].f,customStart:hasSt});
-  cursor=hasSt?Math.max(cursor,s+u):s+u;
+  cursor=Math.max(cursor,s+u);
  }
  if(sh.w&&!workPlaced)placeWork();
  rec.end=rec.blocks.reduce((m,b)=>Math.max(m,b.e),cursor);
