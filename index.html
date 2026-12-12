@@ -49,8 +49,9 @@ body.dragging{user-select:none;cursor:grabbing}
 .blk .n{min-width:0;cursor:pointer}.blk.done .n{opacity:.45;text-decoration:line-through}
 .blk.pray{border-left:4px solid var(--em)}.blk.work{border-left:4px solid var(--am);background:var(--wk)}.blk.slp{border-left:4px solid var(--mu)}.blk.free{border-left:4px solid var(--em);background:var(--sf2)}
 .ex{margin:-4px 0 8px;padding:10px 12px;border:1px dashed var(--ln);border-radius:14px;font-size:13px;color:var(--mu)}
-.step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin:6px 0;color:var(--tx);font-weight:700}
-.step input{text-align:center;padding:6px}
+.step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-weight:700}
+.step input{text-align:center;padding:8px 6px;font-variant-numeric:tabular-nums}
+.step button{min-width:44px;padding:8px 0}
 .warn{position:relative;border:1px solid var(--rd);background:color-mix(in srgb,var(--rd) 12%,var(--sf));border-radius:14px;padding:10px 38px 10px 12px;margin-bottom:8px;font-size:14px}
 .warn-x{position:absolute;top:6px;right:6px;min-height:26px;min-width:26px;padding:0;line-height:1;border-radius:50%;background:transparent;border-color:transparent;color:var(--mu);font-size:18px}
 .warn .seg{margin-top:8px;grid-template-columns:1fr 1fr}
@@ -59,6 +60,12 @@ body.dragging{user-select:none;cursor:grabbing}
 details{background:var(--sf);border:1px solid var(--ln);border-radius:16px;margin-bottom:8px}summary{padding:12px;cursor:pointer;font-weight:700;list-style:none}summary::after{content:'+';float:right;color:var(--mu)}details[open] summary::after{content:'–'}details>div{padding:0 12px 12px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px;max-width:520px;margin:auto;border-radius:18px 18px 0 0}
 nav button{border:0;background:none;color:var(--mu)}nav button.on{color:var(--em);font-weight:800}
+.fab{position:fixed;right:max(16px,calc(50vw - 244px));bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:16px;background:var(--em);color:var(--emt);border:0;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.28);z-index:20;padding:0;min-height:54px}
+.fab:active{transform:scale(.98)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:520px;margin:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:var(--sf);border:1px solid var(--ln);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.25);max-height:72vh;overflow:auto}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sheet-h b{font-size:15px}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:25}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:right}td:first-child,th:first-child{text-align:left}
 label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .datenav{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin-bottom:10px;font-weight:700}
@@ -85,7 +92,7 @@ const used=d=>Object.values(d.done).some(Boolean)||d.narik.mins||d.narik.orders|
 const save=()=>{for(const k in S.days)if(!used(S.days[k])&&k!==date)delete S.days[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Penyimpanan penuh/tidak tersedia. Segera Export backup.')}};
 let view='today',date=dstr(new Date()),evalMode='month',evalMonth=date.slice(0,7);
 if(!S.cfg.migratedDay){S.cfg.start='2026-12-12';S.cfg.migratedDay=1;save()}
-const getDay=ds=>{const d=S.days[ds]||(S.days[ds]={shift:'',mode:'template',tired:false,done:{},dur:{},on:{},free:[],warnHide:{},narik:{mins:0,orders:0,income:0},sop:'',note:'',pd:{}});if(d.shift==null)d.shift='';if(d.mode!=='custom')d.mode='template';if(!Array.isArray(d.free))d.free=[];if(!d.warnHide)d.warnHide={};if(d.names==null)d.names={};if(d.order===undefined)d.order=null;if(!d.narik)d.narik={mins:0,orders:0,income:0};return d};
+const getDay=ds=>{const d=S.days[ds]||(S.days[ds]={shift:'',mode:'template',tired:false,done:{},dur:{},on:{},st:{},free:[],warnHide:{},narik:{mins:0,orders:0,income:0},sop:'',note:'',pd:{}});if(d.shift==null)d.shift='';if(d.mode!=='custom')d.mode='template';if(!Array.isArray(d.free))d.free=[];if(!d.warnHide)d.warnHide={};if(!d.st)d.st={};if(d.names==null)d.names={};if(d.order===undefined)d.order=null;if(!d.narik)d.narik={mins:0,orders:0,income:0};return d};
 
 /* Katalog blok: n nama, p pilar, d durasi default, m durasi mode lelah, f=tetap */
 const C={prep:{n:'Bersiap & berangkat kerja',d:60,m:60,f:1},commute:{n:'Perjalanan pulang & transisi',d:30,m:30,f:1},sarap:{n:'Bangun, sarapan, siap-siap',d:30,m:30,f:1},
@@ -127,13 +134,22 @@ function durOf(d,id,dd){let u=d.dur[id]!=null?d.dur[id]:(id==='narik'?(S.cfg.nar
 const freeOf=d=>Array.isArray(d.free)?d.free:[];
 const freeStart=f=>Math.max(0,Math.min(1439,Math.round(+f.s||0)));
 const freeDur=f=>Math.max(0,Math.min(720,Math.round(+f.u||0)));
-function orderOf(ds){const d=S.days[ds];if(!d)return[];const sh=SH[d.shift];if(!sh)return[];const base=sh.pre.map(x=>x[0]);if(sh.w)base.push('work');sh.post.forEach(x=>{if(!base.includes(x[0]))base.push(x[0])});const extra=OPT.filter(id=>!base.includes(id)&&isOn(d,id,0));const all=base.concat(extra);if(!Array.isArray(d.order)||!d.order.length)return all;const out=d.order.filter(id=>all.includes(id));all.forEach(id=>{if(!out.includes(id))out.push(id)});return out.length?out:all}
+function orderOf(ds){const d=S.days[ds];if(!d)return[];const sh=SH[d.shift];if(!sh)return[];const base=sh.pre.map(x=>x[0]);if(sh.w)base.push('work');sh.post.forEach(x=>{if(!base.includes(x[0]))base.push(x[0])});const extra=OPT.filter(id=>!base.includes(id)&&isOn(d,id,0));const prayIds=PR.map(([k])=>'p_'+k);const all=base.concat(extra);const freeIds=freeOf(d).map(f=>f.id);const all2=all.concat(freeIds).concat(prayIds);if(!Array.isArray(d.order)||!d.order.length)return all2;const out=d.order.filter(id=>all2.includes(id));all2.forEach(id=>{if(!out.includes(id))out.push(id)});return out.length?out:all2}
 function requiredWake(ds){const d=S.days[ds];if(!d)return null;const sh=SH[d.shift];if(!sh)return null;let req=null;
- if(d.mode==='custom'){
-  if(sh.w){let pre=0;for(const it of sh.pre){const id=it[0];if(!C[id]||!C[id].p||d.on[id]!==true)continue;pre+=durOf(d,id,C[id].d)}req=Math.max(0,sh.w[0]-pre)}
+ if(sh.w){
+  const ord=orderOf(ds);let pre=0;
+  for(const id of ord){
+   if(id==='work')break;
+   if(id.startsWith('f'))continue;
+   if(d.st&&d.st[id]!=null){const s=+d.st[id]||0;if(req==null||s<req)req=s;continue}
+   if(d.mode==='custom'){if(!C[id]||!C[id].p||d.on[id]!==true)continue;pre+=durOf(d,id,C[id].d)}
+   else{const sp=specOf(sh,id);if(!sp||!isOn(d,id,sp[2]))continue;pre+=durOf(d,id,sp[1])}
+  }
+  const autoReq=Math.max(0,sh.w[0]-pre);
+  if(req==null||autoReq<req)req=autoReq;
  }
- else if(sh.w){const ord=orderOf(ds);let pre=0;for(const id of ord){if(id==='work')break;const sp=specOf(sh,id);if(!sp||!isOn(d,id,sp[2]))continue;pre+=durOf(d,id,sp[1])}req=Math.max(0,sh.w[0]-pre)}
  for(const f of freeOf(d)){const s=freeStart(f);if(req==null||s<req)req=s}
+ if(d.st){for(const id in d.st){if(d.st[id]==null)continue;const bOn=(d.mode==='custom')?(C[id]&&C[id].p&&d.on[id]===true):isOn(d,id,(specOf(sh,id)||[])[2]);if(!bOn&&!String(id).startsWith('f'))continue;const s=Math.max(0,Math.min(1439,Math.round(+d.st[id]||0)));if(req==null||s<req)req=s}}
  return req}
 function dayWake(ds){
  if(wakeMemo[ds]!=null)return wakeMemo[ds];
@@ -167,42 +183,37 @@ function dayBuild(ds){
  const wake=dayWake(ds),ord=orderOf(ds);
  const rec={d,sh,wake,blocks:[],off:[],autoSkipped:[],end:wake,bed:wake,mode};
  let cursor=wake,workPlaced=false;
- const placeWork=()=>{if(!sh.w||workPlaced)return;rec.blocks.push({id:'work',n:nameOf(d,'work','Kerja · Floor Leader'),s:sh.w[0],e:sh.w[1],u:sh.w[1]-sh.w[0],work:1});workPlaced=true;if(cursor<sh.w[1])cursor=sh.w[1]};
- if(mode==='custom'){
-  const preIds=sh.pre.map(x=>x[0]),postIds=sh.post.map(x=>x[0]);
-  const extraIds=OPT.filter(id=>!preIds.includes(id)&&!postIds.includes(id));
-  const place=id=>{if(!C[id]||!C[id].p||d.on[id]!==true)return;const u=durOf(d,id,C[id].d);if(!u)return;rec.blocks.push({id,n:nameOf(d,id,C[id].n),p:C[id].p,s:cursor,e:cursor+u,u,fix:C[id].f});cursor+=u};
-  for(const id of preIds){
-   if(!C[id]||!C[id].p||d.on[id]!==true)continue;
-   const u=durOf(d,id,C[id].d);
-   if(sh.w&&!workPlaced&&cursor+u>sh.w[0])placeWork();
-   if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
-   place(id);
+ const placeWork=()=>{if(!sh.w||workPlaced)return;rec.blocks.push({id:'work',n:nameOf(d,'work','Kerja · Floor Leader'),s:sh.w[0],e:sh.w[1],u:sh.w[1]-sh.w[0],work:1,fix:1});workPlaced=true;if(cursor<sh.w[1])cursor=sh.w[1]};
+ for(const id of ord){
+  if(id==='work'){placeWork();continue}
+  if(id&&String(id).startsWith('f')){
+   const f=freeOf(d).find(x=>x.id===id);if(!f)continue;
+   const u=freeDur(f);if(!u)continue;
+   const s=freeStart(f);
+   rec.blocks.push({id:f.id,n:f.n||'Blok bebas',s,e:s+u,u,free:1});
+   continue;
   }
-  if(sh.w&&!workPlaced)placeWork();
-  for(const id of postIds.concat(extraIds)){
+  const sp=specOf(sh,id);if(!sp)continue;
+  if(mode==='custom'){
    if(!C[id]||!C[id].p||d.on[id]!==true)continue;
-   if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
-   place(id);
-  }
- }else{
-  for(const id of ord){
-   if(id==='work'){placeWork();continue}
-   const sp=specOf(sh,id);if(!sp)continue;
+  }else{
    if(!isOn(d,id,sp[2])){if(!rec.off.includes(id))rec.off.push(id);continue}
-   const u=durOf(d,id,sp[1]);
+  }
+  const u=durOf(d,id,sp[1]);
+  let s;
+  const hasSt=d.st&&d.st[id]!=null;
+  if(hasSt){
+   s=Math.max(0,Math.min(1439,Math.round(+d.st[id]||0)));
+   if(sh.w&&s>=sh.w[0]&&s<sh.w[1])s=sh.w[1];
+  }else{
    if(sh.w&&!workPlaced&&cursor+u>sh.w[0])placeWork();
    if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
-   rec.blocks.push({id,n:nameOf(d,id,C[id].n),p:C[id].p,s:cursor,e:cursor+u,u,fix:C[id].f});
-   cursor+=u;
+   s=cursor;
   }
-  if(sh.w&&!workPlaced)placeWork();
+  rec.blocks.push({id,n:nameOf(d,id,C[id].n),p:C[id].p,s,e:s+u,u,fix:C[id].f,customStart:hasSt});
+  cursor=hasSt?Math.max(cursor,s+u):s+u;
  }
- for(const f of freeOf(d)){
-  const u=freeDur(f);if(!u)continue;
-  const s=freeStart(f);
-  rec.blocks.push({id:f.id,n:f.n||'Blok bebas',s,e:s+u,u,free:1});
- }
+ if(sh.w&&!workPlaced)placeWork();
  rec.end=rec.blocks.reduce((m,b)=>Math.max(m,b.e),cursor);
  const nextDs=addDay(ds,1);
  const reqNext=requiredWake(nextDs);
@@ -210,7 +221,7 @@ function dayBuild(ds){
  const planned=Math.min(tm(S.cfg.bedOff),(nextBase+1440)-targetMin()-brk());
  const bedOf=end=>Math.max(end,planned);
  let bed=bedOf(rec.end);
- if(reqNext!=null&&mode!=='custom'){
+ if(reqNext!=null){
   const latestMin=(reqNext+1440)-minMin()-brk();
   let guard=0;
   while(bed>latestMin&&guard++<40){
@@ -241,7 +252,8 @@ function plan(ds){
  const tonight=sleepBetween(bb.bed,dayWake(addDay(ds,1)));
  const blocks=bb.blocks.slice();
  PR.forEach(([k,n])=>blocks.push({id:'p_'+k,n,p:'ibadah',s:tm(S.cfg.prayer[k]),e:tm(S.cfg.prayer[k])+10,u:10,pray:1,note:k==='subuh'&&shiftAt(ds)==='close'?'Bangun sebentar lalu lanjut tidur':''}));
- blocks.sort((a,b)=>a.s-b.s);
+ const ord=orderOf(ds).concat(PR.map(([k])=>'p_'+k));
+ blocks.sort((a,b)=>{const ia=ord.indexOf(a.id),ib=ord.indexOf(b.id);const ra=ia<0?999:ia,rb=ib<0?999:ib;return ra-rb||a.s-b.s});
  const warns=[];
  if(tonight.total<minMin())warns.push({k:'sleepTonight',total:tonight});
  if(last&&last.total<minMin())warns.push({k:'sleepLast',total:last});
@@ -270,25 +282,26 @@ const addFree=()=>{if(!canPlan())return;const d=getDay(date);const nm=(($('freeN
 const updFree=(id,k,v)=>{if(!canPlan())return;const d=getDay(date),f=freeOf(d).find(x=>x.id===id);if(!f)return;if(k==='n')f.n=(v||'').trim()||'Blok bebas';else if(k==='s')f.s=tm(v);else if(k==='u')f.u=Math.max(5,Math.min(720,Math.round(+v)||5));resetCalc();pillars(date);save();render()};
 const delFree=id=>{if(!canPlan())return;const d=getDay(date);d.free=freeOf(d).filter(x=>x.id!==id);delete d.done[id];resetCalc();pillars(date);save();render()};
 const tired=()=>chg(()=>{const d=getDay(date);d.tired=!d.tired},canPlan());
-const bump=(id,dl)=>chg(()=>{const p=plan(date).blocks.find(b=>b.id===id);getDay(date).dur[id]=Math.max(0,p.u+dl)},canPlan());
-const setDur=(id,v)=>chg(()=>{const n=Math.max(0,Math.min(720,Math.round(+v)||0));getDay(date).dur[id]=n},canPlan());
+const bump=(id,dl)=>chg(()=>{const d=getDay(date);const p=plan(date).blocks.find(b=>b.id===id);const n=Math.max(0,(p?p.u:0)+dl);if(String(id).startsWith('f')){const f=freeOf(d).find(x=>x.id===id);if(f)f.u=n}else d.dur[id]=n},canPlan());
+const setDur=(id,v)=>chg(()=>{const d=getDay(date);const n=Math.max(0,Math.min(720,Math.round(+v)||0));if(String(id).startsWith('f')){const f=freeOf(d).find(x=>x.id===id);if(f)f.u=Math.max(5,n)}else d.dur[id]=n},canPlan());
 const toggleOpt=id=>chg(()=>{const d=getDay(date),present=plan(date).blocks.some(b=>b.id===id);d.on[id]=!present},canPlan());
-const skipBlk=id=>chg(()=>{getDay(date).on[id]=false},canPlan());
+const skipBlk=id=>chg(()=>{const d=getDay(date);if(String(id).startsWith('f')){d.free=freeOf(d).filter(x=>x.id!==id);delete d.done[id]}else d.on[id]=false},canPlan());
 const moveBlk=(id,dir)=>{if(!canPlan())return;const d=getDay(date);const ord=orderOf(date);const i=ord.indexOf(id);if(i<0)return;const j=i+dir;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];d.order=ord;resetCalc();pillars(date);save();render()};
-const setName=(id,v)=>{if(!canPlan())return;const d=getDay(date);d.names=d.names||{};const t=(v||'').trim();if(t)d.names[id]=t;else delete d.names[id];resetCalc();save();render()};
+const setName=(id,v)=>{if(!canPlan())return;const d=getDay(date);const t=(v||'').trim();if(String(id).startsWith('f')){const f=freeOf(d).find(x=>x.id===id);if(f)f.n=t||'Blok bebas'}else{d.names=d.names||{};if(t)d.names[id]=t;else delete d.names[id]}resetCalc();save();render()};
+const setStart=(id,v)=>chg(()=>{const d=getDay(date);if(!v){if(d.st)delete d.st[id];return}d.st=d.st||{};d.st[id]=tm(v)},canPlan());
+const clearStart=id=>chg(()=>{const d=getDay(date);if(d.st)delete d.st[id]},canPlan());
 
 /* geser blok: sentuh area jam (⠿) lalu tarik, atau drag dengan mouse di mana saja */
 let dragId=null,dragEl=null,dragStartY=0,dragStartX=0,dragMoved=false,lastDragAt=0;
 function dragStart(e,id){
  if(e.pointerType!=='mouse')return;
- if(!canPlan()||!SH[getDay(date).shift]||getDay(date).mode==='custom'||id==='work')return;
- if(!C[id])return;
+ if(!canPlan()||!SH[getDay(date).shift])return;
  const t=e.target;
  if(t.closest('input,button,textarea,select,details,a,.ex'))return;
  dragId=id;dragEl=e.currentTarget;dragStartY=e.clientY;dragStartX=e.clientX;dragMoved=false;
 }
 function dragTarget(y){
- const cards=[...document.querySelectorAll('.blk[data-id]')].filter(el=>el!==dragEl&&!el.classList.contains('free'));
+ const cards=[...document.querySelectorAll('.blk[data-id]')].filter(el=>el!==dragEl);
  let res=null;
  for(const el of cards){const r=el.getBoundingClientRect();
   if(y<r.top+r.height/2)return{id:el.dataset.id,after:false};
@@ -332,11 +345,11 @@ function dragFinish(e,commit){
 /* sentuh: tahan kartu (atau langsung area jam) lalu geser */
 let touchInfo=null;
 function touchCardStart(e){
- if(dragEl||!canPlan()||!SH[getDay(date).shift]||getDay(date).mode==='custom')return;
+ if(dragEl||!canPlan()||!SH[getDay(date).shift])return;
  const t=e.target;
  if(t.closest('input,button,textarea,select,details,a,.ex'))return;
  const card=t.closest('.blk[data-id]');
- if(!card||card.dataset.id==='work'||card.classList.contains('free')||!C[card.dataset.id])return;
+ if(!card||!card.dataset.id)return;
  const tc=e.touches[0];if(!tc)return;
  touchInfo={card,id:card.dataset.id,x:tc.clientX,y:tc.clientY,moved:false,active:false,timer:null};
  if(t.closest('.grab'))activateTouchDrag();
@@ -380,7 +393,7 @@ if(document.addEventListener){
  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')dragFinish(e,true)});
  document.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')dragFinish(e,false)});
 }
-const move=n=>{const t=new Date(date+'T00:00:00');t.setDate(t.getDate()+n);date=dstr(t);render()};
+const move=n=>{addOpen=false;const t=new Date(date+'T00:00:00');t.setDate(t.getDate()+n);date=dstr(t);render()};
 const field=(k,v)=>{if(!isToday())return;getDay(date)[k]=v;save()};
 const narikF=(k,v)=>{if(!isToday())return;getDay(date).narik[k]=+v||0;save();render()};
 
@@ -392,9 +405,12 @@ async function fetchBtn(){const ok=await fetchPrayer();alert(ok?'Jadwal sholat d
 
 /* render */
 const NAV=[['today','Hari ini'],['eval','Evaluasi'],['set','Atur']];
-function render(){resetCalc();$('nav').innerHTML=NAV.map(([k,l])=>`<button class="${view===k?'on':''}" onclick="view='${k}';render()">${l}</button>`).join('');
+function render(){resetCalc();$('nav').innerHTML=NAV.map(([k,l])=>`<button class="${view===k?'on':''}" onclick="addOpen=false;view='${k}';render()">${l}</button>`).join('');
  $('app').innerHTML=view==='today'?vToday():view==='eval'?vEval():vSet()}
 
+let addOpen=false;
+const openAdd=()=>{addOpen=true;render();setTimeout(()=>{const el=document.getElementById('sheetAdd');if(el)el.scrollTop=0},0)};
+const closeAdd=()=>{addOpen=false;render()};
 function vToday(){
  const td=dstr(new Date()),T=getDay(td);pillars(td);
  const p=plan(date),d=p.d;pillars(date);
@@ -413,12 +429,14 @@ function vToday(){
  <div class="dots" style="--n:${act.length||1}">${act.length?act.map(([k,v])=>`<span class="${v?'ok':''}"><i>${v?'✓':'○'}</i>${PIL[k]}</span>`).join(''):'<span class="mu" style="grid-column:1/-1">Belum ada pilar aktif</span>'}</div></div>
  <div class="datenav"><button onclick="move(-1)" aria-label="Hari sebelumnya">‹</button><span>${dt}</span><button onclick="move(1)" aria-label="Hari berikutnya">›</button></div>
  ${!isTd?`<div class="mu" style="text-align:center;margin:-4px 0 10px">${isPast?'Hari sudah lewat · terkunci':'Mode rencana · centang hanya bisa di hari ini'}</div>`:''}
- <div class="seg">${Object.entries(SH).map(([k,v])=>`<button class="${d.shift===k?'on':''}" ${isPast?'disabled':''} onclick="setShift('${k}')" aria-pressed="${d.shift===k}">${v.l}</button>`).join('')}</div>
- ${d.shift?`<div class="seg two" style="margin-top:8px"><button class="${d.mode!=='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('template')" aria-pressed="${d.mode!=='custom'}">Template</button><button class="${d.mode==='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('custom')" aria-pressed="${d.mode==='custom'}">Custom</button></div>`:''}
- ${d.shift&&d.mode!=='custom'?`<button class="full ${d.tired?'on':''}" ${isPast?'disabled':''} onclick="tired()">${d.tired?'Mode Lelah aktif':'Mode Lelah'}</button>`:''}<div style="height:14px"></div>`;
- if(!d.shift){h+=`<div class="card" style="text-align:center;padding:26px 14px"><b>Belum ada shift</b><div class="mu" style="margin:6px 0 12px">Pilih shift di atas untuk mulai. Tap shift aktif sekali lagi untuk mengosongkannya.</div>
-  <div class="seg two"><button class="${d.mode!=='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('template')">Template otomatis</button><button class="${d.mode==='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('custom')">Custom kosong</button></div>
-  <div class="mu" style="margin-top:10px">${d.mode==='custom'?'Mode custom: setelah shift dipilih, hanya kerja & ibadah yang tampil. Tambah blok sendiri lewat bagian Blok bebas. Day Off = tanpa kerja.':'Mode template: jadwal otomatis lengkap (olahraga, belajar, keuangan, santai) menyesuaikan tidur.'}</div></div>`;return h}
+ <div class="row" style="gap:6px;margin-bottom:6px"><div class="seg" style="flex:1;margin:0">${Object.entries(SH).map(([k,v])=>`<button class="${d.shift===k?'on':''}" ${isPast?'disabled':''} onclick="setShift('${k}')" aria-pressed="${d.shift===k}">${v.l}</button>`).join('')}</div>
+ <button ${isPast?'disabled':''} onclick="getDay(date)._opt=!getDay(date)._opt;render()" aria-label="Opsi hari" style="min-width:44px;padding:9px 0;font-size:18px;line-height:1">${d.tired?'⚡':'⚙︎'}</button></div>
+ ${d._opt?`<div class="card" style="padding:10px;margin-bottom:10px"><div class="mu" style="margin:0 0 8px">Opsi hari</div><div class="seg two"><button class="${d.mode!=='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('template')" aria-pressed="${d.mode!=='custom'}">Template</button><button class="${d.mode==='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('custom')" aria-pressed="${d.mode==='custom'}">Custom</button></div>
+ <button class="full ${d.tired?'on':''}" ${isPast?'disabled':''} onclick="tired()">${d.tired?'Mode lelah aktif':'Mode lelah'}</button></div>`:''}
+ ${d.mode==='custom'?'<div class="mu" style="margin:0 2px 10px">Mode custom: aktifkan blok pilar yang dibutuhkan & tambah blok bebas. Semua blok bisa digeser.</div>':''}`;
+ if(!d.shift){h+=`<div class="card" style="text-align:center;padding:26px 14px"><b>Belum ada shift</b><div class="mu" style="margin:6px 0 12px">Pilih shift di atas untuk mulai. Tap lagi untuk mengosongkan.</div>
+  <div class="seg two"><button class="${d.mode!=='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('template')">Template</button><button class="${d.mode==='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('custom')">Custom</button></div>
+  <div class="mu" style="margin-top:10px">${d.mode==='custom'?'Custom: setelah shift dipilih, atur blok pilar/blok bebas sendiri.':'Template: jadwal otomatis menyesuaikan tidur.'}</div></div>`;return h}
  const warns=p.warns.filter(w=>!(d.warnHide&&d.warnHide[w.k]));
  warns.forEach(w=>{const hrs=(w.total.total/60).toFixed(1);
   if(w.k==='sleepTonight'){h+=`<div class="warn"><button class="warn-x" onclick="hideWarn('${w.k}')" aria-label="Sembunyikan peringatan">×</button><b>Tidur malam ini kurang.</b> Hanya ${hrs} jam (minimum ${S.cfg.sleepMin} jam, target ${S.cfg.sleepTarget} jam). ${sleepSeg(w.total)}<div class="seg two">
@@ -426,47 +444,58 @@ function vToday(){
   else{h+=`<div class="warn"><button class="warn-x" onclick="hideWarn('${w.k}')" aria-label="Sembunyikan peringatan">×</button><b>Tidur semalam kurang.</b> Hanya ${hrs} jam (minimum ${S.cfg.sleepMin} jam). ${sleepSeg(w.total)}<div class="mu" style="margin-top:6px">Tidur lebih awal malam ini agar tidak menumpuk.</div></div>`}
  });
  const hidWarn=Object.keys(d.warnHide||{}).length;
- p.blocks.forEach(b=>{const dn=d.done[b.id],canEdit=!b.pray&&!b.free,canDrag=canEdit&&!b.work&&!isPast&&d.mode!=='custom';
+ p.blocks.forEach(b=>{const dn=d.done[b.id],canDrag=!isPast;
   h+=`<div class="card blk ${b.work?'work':''} ${b.pray?'pray':''} ${b.free?'free':''} ${dn?'done':''}" data-id="${b.id}" ${canDrag?`onpointerdown="dragStart(event,'${b.id}')"`:''}><div class="t${canDrag?' grab':''}">${hm(b.s)}<span>${b.work?'–'+hm(b.e):dur(b.u)}${canDrag?' <i class="grip">⠿</i>':''}</span></div>
-  <div class="n" ${canEdit?`onclick="openBlk('${b.id}')"`:''}>${b.n}${b.note?`<div class="mu">${b.note}</div>`:''}</div>
+  <div class="n" onclick="openBlk('${b.id}')">${b.n}${b.note?`<div class="mu">${b.note}</div>`:''}</div>
   ${b.work?'<span></span>':`<input type="checkbox" ${dn?'checked':''} ${isTd?'':'disabled'} onchange="tog('${b.id}')" aria-label="Selesai">`}</div>`;
-  if(openId===b.id&&canEdit){let g='';
+  if(openId===b.id){let g='';
    if(b.id==='workout')g=b.u<20?'Stretching 10 mnt: leher, bahu, pinggul, hamstring.':rot(date,WO);
    if(b.id==='english')g=rot(date,EN);if(b.id==='finance')g=rot(date,FI);
    if(b.id==='santai')g='Berhenti jam '+hm(b.e)+' agar jam tidur aman.';
-   h+=`<div class="ex"><label style="margin-top:0">Nama blok</label><input value="${esc(b.n)}" ${isPast?'disabled':''} onchange="setName('${b.id}',this.value)">
-   ${g?g+'<br>':''}
-   ${b.work?'':`<label>Durasi (menit)</label><div class="step"><button ${isPast?'disabled':''} onclick="bump('${b.id}',-5)" aria-label="Kurangi 5 menit">−</button><div><input type="number" inputmode="numeric" min="0" max="720" step="1" value="${b.u}" ${isPast?'disabled':''} onchange="setDur('${b.id}',this.value)"><div class="mu" style="font-size:11px;margin-top:2px">menit</div></div><button ${isPast?'disabled':''} onclick="bump('${b.id}',5)" aria-label="Tambah 5 menit">+</button></div>
-   ${canDrag?'<div class="mu" style="margin:6px 0">Tahan kartu (atau area jam ⠿) lalu geser ke atas/bawah untuk mengubah urutan.</div>':''}
-   <button class="full" ${isPast?'disabled':''} onclick="skipBlk('${b.id}')">Lewati blok ini</button>`}
-   </div>`}});
+   h+=`<div class="ex">`;
+   if(!b.pray){h+=`<label style="margin-top:0">Nama blok</label><input value="${esc(b.n)}" ${isPast||b.work?'disabled':''} onchange="setName('${b.id}',this.value)">`;}
+   if(g)h+=`<div class="mu" style="margin:6px 0;color:var(--tx)">${g}</div>`;
+   if(b.pray){h+=`<div class="mu">${b.note||'Waktu sholat mengikuti jadwal. Bisa digeser urutannya.'}</div>`}
+   if(!b.work&&!b.pray&&!b.free){
+    const hasSt=d.st&&d.st[b.id]!=null;
+    h+=`<div class="g2" style="margin-top:4px"><div><label>Mulai</label><input type="time" value="${hm(b.s)}" ${isPast?'disabled':''} onchange="setStart('${b.id}',this.value)"></div>
+    <div><label>Durasi (menit)</label><div class="step" style="margin:0"><button ${isPast?'disabled':''} onclick="bump('${b.id}',-5)" aria-label="Kurangi 5 menit">−</button><input type="number" inputmode="numeric" min="0" max="720" step="1" value="${b.u}" ${isPast?'disabled':''} onchange="setDur('${b.id}',this.value)" aria-label="Durasi menit"><button ${isPast?'disabled':''} onclick="bump('${b.id}',5)" aria-label="Tambah 5 menit">+</button></div></div></div>`;
+    h+=`<div class="row" style="justify-content:space-between;margin-top:6px"><span class="mu">${hasSt?'Waktu mulai custom':'Waktu otomatis'}</span>${hasSt?`<button class="lnk" ${isPast?'disabled':''} onclick="clearStart('${b.id}')">Reset otomatis</button>`:''}</div>`;
+   }
+   if(b.free){h+=`<div class="g2" style="margin-top:6px"><div><label>Mulai</label><input type="time" value="${hm(b.s)}" ${isPast?'disabled':''} onchange="updFree('${b.id}','s',this.value)"></div><div><label>Durasi (menit)</label><div class="step" style="margin:0"><button ${isPast?'disabled':''} onclick="bump('${b.id}',-5)" aria-label="Kurangi 5 menit">−</button><input type="number" inputmode="numeric" min="5" max="720" step="5" value="${b.u}" ${isPast?'disabled':''} onchange="setDur('${b.id}',this.value)" aria-label="Durasi menit"><button ${isPast?'disabled':''} onclick="bump('${b.id}',5)" aria-label="Tambah 5 menit">+</button></div></div></div>`}
+   if(b.id==='narik'){
+    const nk=d.narik;
+    h+=`<div class="g3" style="margin-top:10px"><div><label>Menit narik</label><input type="number" min="0" value="${nk.mins}" ${isTd?'':'disabled'} onchange="narikF('mins',this.value)"></div>
+    <div><label>Orderan</label><input type="number" min="0" value="${nk.orders}" ${isTd?'':'disabled'} onchange="narikF('orders',this.value)"></div><div><label>Rupiah</label><input type="number" min="0" value="${nk.income}" ${isTd?'':'disabled'} onchange="narikF('income',this.value)"></div></div>`;
+   }
+   if(b.id==='sop'){
+    h+=`<label style="margin-top:8px">1 poin SOP / leadership</label><textarea rows="2" ${isTd?'':'disabled'} onchange="field('sop',this.value)">${esc(d.sop||'')}</textarea>
+    <label>Catatan bebas</label><textarea rows="2" ${isTd?'':'disabled'} onchange="field('note',this.value)">${esc(d.note||'')}</textarea>`;
+   }
+   if(canDrag)h+=`<div class="mu" style="margin-top:8px">Tahan area jam (⠿) lalu geser untuk ubah urutan.</div>`;
+   if(!b.work&&!b.pray)h+=`<button class="full" ${isPast?'disabled':''} onclick="${b.free?`delFree('${b.id}')`:`skipBlk('${b.id}')`}" style="color:var(--rd)">${b.free?'Hapus blok':'Hapus blok ini'}</button>`;
+   h+=`</div>`}});
  const tn=p.sleep.tonight,ln=p.sleep.last,lowS=tn.total<minMin();
  h+=`<div class="card" style="border-left:4px solid var(--mu)"><div class="row sp"><b>Tidur malam ini</b><b style="${lowS?'color:var(--rd)':''}">${(tn.total/60).toFixed(1)} jam</b></div>
   <div class="mu">${sleepSeg(tn)}</div><div class="mu" style="margin-top:2px">Target ${S.cfg.sleepTarget} jam · minimum ${S.cfg.sleepMin} jam</div>
   ${ln?`<div class="mu" style="margin-top:6px">Semalam: ${(ln.total/60).toFixed(1)} jam · ${hm(ln.segments[0].s)}–${hm(ln.segments[ln.segments.length-1].e)}</div>`:''}
   ${p.autoSkipped.length?`<div class="mu" style="margin-top:6px;color:var(--rd)">Dilewati otomatis demi tidur: ${p.autoSkipped.map(id=>C[id].n).join(', ')}</div>`:''}
   ${hidWarn?`<div class="mu" style="margin-top:6px">Peringatan tidur disembunyikan. <button class="lnk" onclick="clearWarn()">Tampilkan</button></div>`:''}</div>`;
- const nk=d.narik;
- h+=`<details><summary>Log narik inDriver</summary><div><div class="g3"><div><label>Menit</label><input type="number" min="0" value="${nk.mins}" ${isTd?'':'disabled'} onchange="narikF('mins',this.value)"></div>
- <div><label>Orderan</label><input type="number" min="0" value="${nk.orders}" ${isTd?'':'disabled'} onchange="narikF('orders',this.value)"></div><div><label>Rupiah</label><input type="number" min="0" value="${nk.income}" ${isTd?'':'disabled'} onchange="narikF('income',this.value)"></div></div>
-</div></details>
- <details><summary>Catatan hari ini</summary><div><label>1 poin SOP / leadership</label><textarea rows="2" ${isTd?'':'disabled'} onchange="field('sop',this.value)">${d.sop}</textarea>
- <label>Catatan bebas</label><textarea rows="2" ${isTd?'':'disabled'} onchange="field('note',this.value)">${d.note}</textarea></div></details>`;
- if(d.mode==='custom')h+=`<div class="mu" style="margin:2px 0 8px">Mode custom: hanya kerja & ibadah yang dijadwalkan otomatis. Pilih blok pilar atau tambahkan blok bebas di bawah.</div>`;
  const optAct=OPT.filter(id=>p.blocks.some(b=>b.id===id));
- h+=`<details><summary>Blok opsional pilar (${optAct.length}/${OPT.length})</summary><div class="g2">${OPT.map(id=>{const act=optAct.includes(id);return `<button class="${act?'on':''}" ${isPast?'disabled':''} onclick="toggleOpt('${id}')" aria-pressed="${act}">${act?'✓ ':''}${C[id].n} · ${PIL[C[id].p]}</button>`}).join('')}</div>
-  <div class="mu" style="margin-top:8px">Blok pilar otomatis menambah chip pilar di header & evaluasi. Berbeda dari Blok bebas yang tidak dihitung pilar.</div></details>`;
- h+=`<details><summary>Blok bebas${d.free.length?' ('+d.free.length+')':''}</summary><div>
-  ${d.free.map(f=>`<div class="frow"><input value="${esc(f.n||'Blok bebas')}" ${isPast?'disabled':''} onchange="updFree('${f.id}','n',this.value)" aria-label="Nama blok bebas">
-   <div class="g2"><div><label>Mulai</label><input type="time" value="${hm(freeStart(f))}" ${isPast?'disabled':''} onchange="updFree('${f.id}','s',this.value)"></div>
-   <div><label>Durasi (menit)</label><input type="number" inputmode="numeric" min="5" max="720" step="5" value="${freeDur(f)}" ${isPast?'disabled':''} onchange="updFree('${f.id}','u',this.value)"></div></div>
-   <button class="full" ${isPast?'disabled':''} onclick="delFree('${f.id}')" style="color:var(--rd)">Hapus blok</button></div>`).join('')}
-  <div class="fadd"><label>Nama blok</label><input id="freeName" placeholder="Blok bebas" ${isPast?'disabled':''}>
-   <div class="g2"><div><label>Mulai</label><input id="freeStart" type="time" value="08:00" ${isPast?'disabled':''}></div>
-   <div><label>Durasi (menit)</label><input id="freeDur" type="number" inputmode="numeric" min="5" max="720" step="5" value="60" ${isPast?'disabled':''}></div></div>
-   <button class="full" ${isPast?'disabled':''} onclick="addFree()">+ Tambah blok bebas</button></div></div></details>`;
  const nonPillarOff=p.off.filter(id=>!C[id].p);
- if(nonPillarOff.length&&d.mode!=='custom')h+=`<details><summary>Blok opsional lain</summary><div class="g2">${nonPillarOff.map(id=>`<button ${isPast?'disabled':''} onclick="toggleOpt('${id}')">+ ${C[id].n.replace(' (opsional)','')}</button>`).join('')}</div></details>`;
+ if(addOpen){
+  h+=`<div class="backdrop" onclick="closeAdd()"></div><div class="sheet" id="sheetAdd"><div class="sheet-h"><b>Tambah / atur blok</b><button onclick="closeAdd()" aria-label="Tutup" style="min-width:40px;padding:6px 0">✕</button></div>
+  <div class="mu" style="margin-bottom:10px">Aktifkan blok pilar, atau buat blok bebas sendiri.</div>
+  <div class="g2" style="gap:8px">${OPT.map(id=>{const act=optAct.includes(id);return `<button class="${act?'on':''}" ${isPast?'disabled':''} onclick="toggleOpt('${id}')" aria-pressed="${act}" style="text-align:left;min-height:44px"><div style="font-weight:700">${act?'✓ ':''}${C[id].n.replace(' (opsional)','')}</div><div class="mu" style="font-size:11px;margin-top:2px">${PIL[C[id].p]}</div></button>`}).join('')}</div>
+  ${nonPillarOff.length&&d.mode!=='custom'?`<div style="margin-top:8px" class="g2">${nonPillarOff.map(id=>`<button ${isPast?'disabled':''} onclick="toggleOpt('${id}')">+ ${C[id].n.replace(' (opsional)','')}</button>`).join('')}</div>`:''}
+  <div class="fadd" style="margin-top:12px"><div style="font-weight:700;margin-bottom:8px">Blok bebas</div>
+   ${d.free.map(f=>`<div class="row sp" style="gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)"><span style="font-weight:600;min-width:0">${esc(f.n||'Blok bebas')}</span><span class="mu" style="white-space:nowrap">${hm(freeStart(f))} · ${freeDur(f)}m</span></div>`).join('')||'<div class="mu" style="margin-bottom:8px">Belum ada blok bebas.</div>'}
+   <label>Nama blok</label><input id="freeName" placeholder="Contoh: Belanja, istirahat" ${isPast?'disabled':''}>
+   <div class="g2" style="margin-top:4px"><div><label>Mulai</label><input id="freeStart" type="time" value="08:00" ${isPast?'disabled':''}></div>
+   <div><label>Durasi (menit)</label><input id="freeDur" type="number" inputmode="numeric" min="5" max="720" step="5" value="60" ${isPast?'disabled':''}></div></div>
+   <button class="full" ${isPast?'disabled':''} onclick="addFree();addOpen=true">+ Tambah blok bebas</button></div></div>`;
+ }
+ if(!isPast)h+=`<button class="fab" onclick="openAdd()" aria-label="Tambah blok">+</button>`;
  return h}
 
 const sum=(rows,f)=>rows.reduce((a,r)=>a+f(r),0);
@@ -498,9 +527,12 @@ const yearAdd=n=>{evalMonth=(+evalMonth.slice(0,4)+n)+evalMonth.slice(4);render(
 
 function vSet(){const c=S.cfg;
  return`<h1>Pengaturan</h1><h2>Tema</h2><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['','Otomatis'],['dark','Gelap'],['light','Terang']].map(([v,l])=>`<button class="${(c.theme||'')===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div><h2>Tanggal mulai perjalanan</h2><input type="date" value="${c.start}" onchange="S.cfg.start=this.value;save()">
- <h2>Jam bangun dasar per tipe hari</h2><div class="mu">Dipakai sebagai titik awal. Setelah itu jam bangun mengikuti kebutuhan tidur (kemarin → hari ini → besok).</div><div class="g2">${Object.entries(SH).map(([k,v])=>`<div><label>${v.l}</label><input type="time" value="${c.wake[k]}" onchange="S.cfg.wake['${k}']=this.value;save();render()"></div>`).join('')}</div>
  <h2>Kebutuhan tidur</h2><div class="g2"><div><label>Target tidur (jam)</label><input type="number" min="6" max="10" step="0.5" value="${c.sleepTarget}" onchange="S.cfg.sleepTarget=+this.value;save();render()"></div><div><label>Minimum sehat (jam)</label><input type="number" min="5" max="9" step="0.5" value="${c.sleepMin}" onchange="S.cfg.sleepMin=+this.value;save();render()"></div><div><label>Jam tidur dasar Day Off</label><input type="time" value="${c.bedOff}" onchange="S.cfg.bedOff=this.value;save();render()"></div><div><label>Jeda bangun Subuh (menit)</label><input type="number" min="0" max="60" step="5" value="${c.subuhBreak}" onchange="S.cfg.subuhBreak=+this.value;save();render()"></div></div>
- <div class="mu">Rujukan: National Sleep Foundation — usia 18–25 tahun butuh 7–9 jam. Tidur dijaga minimal, blok lain menyesuaikan.</div>
+ <div class="mu">Target tidur standar 8 jam (rujukan 7–9 jam). Jam bangun mengikuti kebutuhan tidur.</div>
+ <details style="margin-top:10px"><summary>Pengaturan lanjutan</summary><div>
+ <div class="mu" style="margin:0 0 8px">Jam bangun dasar dipakai sebagai fallback saat belum ada riwayat tidur (hari pertama/penggunaan awal).</div>
+ <div class="g2">${Object.entries(SH).map(([k,v])=>`<div><label>${v.l}</label><input type="time" value="${c.wake[k]}" onchange="S.cfg.wake['${k}']=this.value;save();render()"></div>`).join('')}</div>
+ </div></details>
  <h2>Durasi default narik (menit)</h2><div class="g2">${Object.entries(SH).map(([k,v])=>`<div><label>${v.l}</label><input type="number" min="15" step="15" value="${c.narik[k]}" onchange="S.cfg.narik['${k}']=+this.value;save()"></div>`).join('')}</div>
  <h2>Jadwal sholat</h2><div class="g2"><div><label>Kota</label><input value="${c.city}" onchange="S.cfg.city=this.value;save()"></div><div><label>Negara</label><input value="${c.country}" onchange="S.cfg.country=this.value;save()"></div></div>
  <button style="margin:8px 0" onclick="fetchBtn()">Ambil otomatis (Aladhan)</button><div class="mu">${c.pdate?'Terakhir diperbarui '+c.pdate+'. ':''}Offline? Isi manual:</div>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Life OS · Shift Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1513">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1513;--sf:#16201d;--sf2:#1f2d29;--ln:#2a3a35;--tx:#e8f0eb;--mu:#8fa69c;--em:#2dd4a7;--emt:#06201a;--am:#2dd4a7;--amt:#06201a;--rd:#f0716a;--wk:#13241f;color-scheme:dark}
+[data-theme=light]{--bg:#f3f7f5;--sf:#fff;--sf2:#e9f1ed;--ln:#d5e2dc;--tx:#14231e;--mu:#5b7469;--em:#0f9f78;--emt:#fff;--am:#0f9f78;--amt:#fff;--rd:#c8423b;--wk:#e6f5ef;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 'Sora',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto;padding:14px}
+h1{font-size:20px;font-weight:700}h2{font-size:15px;font-weight:700;margin:20px 0 8px}
+.mu{color:var(--mu);font-size:13px}.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-bottom:8px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:9px 10px}
+button{cursor:pointer;min-height:40px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--em);outline-offset:1px}
+input,select,textarea{width:100%}input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:var(--em);flex:none}
+.hero{position:relative;overflow:hidden;padding:20px 16px 16px;border-radius:22px;background:var(--sf);border:1px solid var(--ln);margin-bottom:14px;text-align:center}
+.hero::before{content:'';position:absolute;inset:-70px -30% auto;height:150px;background:radial-gradient(closest-side,color-mix(in srgb,var(--em) 24%,transparent),transparent);opacity:.45;pointer-events:none}
+.hero.live::before{opacity:1}
+.hero-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero .lb{font-size:12px;color:var(--mu);font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.hero-date{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.hero .big{position:relative;font-size:56px;font-weight:300;letter-spacing:-.03em;line-height:1;margin:8px 0 14px}
+.hero .big small{font-size:15px;font-weight:400;color:var(--mu);letter-spacing:0;margin-left:6px}
+.hero.live .big{color:var(--em)}.hero .msg{font-size:12px;color:var(--mu);margin:-6px 0 14px}
+.hero-cap{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mu);margin:0 2px 6px}
+.hero-cap b{color:var(--tx);font-weight:600}
+.bar{height:4px;background:var(--sf2);border-radius:9px;margin:0 0 16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--em);transition:width .3s;border-radius:9px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.dots{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:6px}
+.dots span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:50px;font-size:11px;line-height:1;border-radius:12px;background:var(--sf2);color:var(--mu);border:1px solid transparent}
+.dots span i{font-style:normal;font-size:13px;height:14px;line-height:14px}
+.dots span.ok{color:var(--em);border-color:var(--em);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg.two{grid-template-columns:1fr 1fr}
+.seg button.on{background:var(--em);color:var(--emt);border-color:var(--em);font-weight:700}
+.full{width:100%;margin-top:8px}.full.on{background:var(--am);color:var(--amt);border-color:var(--am);font-weight:700}
+.blk{display:grid;grid-template-columns:54px 1fr 26px;gap:10px;align-items:center;padding:10px 12px;user-select:none;-webkit-touch-callout:none}
+.blk .t{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.2}.blk .t span{display:block;font-weight:400;font-size:12px;color:var(--mu)}
+.blk .t.grab{cursor:grab;touch-action:none;user-select:none}.blk .t.grab:active{cursor:grabbing}
+.blk .grip{font-style:normal;color:var(--mu);font-size:11px;letter-spacing:0}
+.blk.dragging{opacity:.6;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:9;position:relative}
+.blk.drag-over{outline:2px dashed var(--em);outline-offset:2px}
+body.dragging{user-select:none;cursor:grabbing}
+.blk .n{min-width:0;cursor:pointer}.blk.done .n{opacity:.45;text-decoration:line-through}
+.blk.pray{border-left:4px solid var(--em)}.blk.work{border-left:4px solid var(--am);background:var(--wk)}.blk.slp{border-left:4px solid var(--mu)}.blk.free{border-left:4px solid var(--em);background:var(--sf2)}
+.ex{margin:-4px 0 8px;padding:10px 12px;border:1px dashed var(--ln);border-radius:14px;font-size:13px;color:var(--mu)}
+.step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin:6px 0;color:var(--tx);font-weight:700}
+.step input{text-align:center;padding:6px}
+.warn{position:relative;border:1px solid var(--rd);background:color-mix(in srgb,var(--rd) 12%,var(--sf));border-radius:14px;padding:10px 38px 10px 12px;margin-bottom:8px;font-size:14px}
+.warn-x{position:absolute;top:6px;right:6px;min-height:26px;min-width:26px;padding:0;line-height:1;border-radius:50%;background:transparent;border-color:transparent;color:var(--mu);font-size:18px}
+.warn .seg{margin-top:8px;grid-template-columns:1fr 1fr}
+.lnk{background:none;border:0;color:var(--em);padding:0;min-height:0;font:inherit;text-decoration:underline;cursor:pointer}
+.frow{border-top:1px solid var(--ln);padding-top:8px;margin-top:8px}.fadd{border-top:1px dashed var(--ln);padding-top:8px;margin-top:10px}
+details{background:var(--sf);border:1px solid var(--ln);border-radius:16px;margin-bottom:8px}summary{padding:12px;cursor:pointer;font-weight:700;list-style:none}summary::after{content:'+';float:right;color:var(--mu)}details[open] summary::after{content:'–'}details>div{padding:0 12px 12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px calc(6px + env(safe-area-inset-bottom));gap:6px;max-width:520px;margin:auto;border-radius:18px 18px 0 0}
+nav button{border:0;background:none;color:var(--mu)}nav button.on{color:var(--em);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:right}td:first-child,th:first-child{text-align:left}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.datenav{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;text-align:center;margin-bottom:10px;font-weight:700}
+.tbl{overflow-x:auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+'use strict';
+const K='lifeos.v1',pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const tm=s=>{const[a,b]=s.split(':');return +a*60+ +b};
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const dur=m=>m>=60?(Math.floor(m/60)+'j'+(m%60?' '+m%60+'m':'')):m+'m';
+const DEF={cfg:{city:'Bandung',country:'Indonesia',start:'2026-12-12',wake:{open:'04:30',mid:'06:00',close:'09:00',off:'06:00'},sleepMin:7,sleepTarget:8,bedOff:'22:30',subuhBreak:10,
+ narik:{open:60,mid:60,close:60,off:180},prayer:{subuh:'04:35',dzuhur:'11:55',ashar:'15:10',maghrib:'17:55',isya:'19:05'},pdate:'',theme:''},days:{},fin:{}};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S&&S.cfg?S:JSON.parse(JSON.stringify(DEF));
+function normCfg(){for(const k in DEF.cfg)if(S.cfg[k]==null)S.cfg[k]=DEF.cfg[k];for(const k in DEF.cfg.wake)if(S.cfg.wake[k]==null)S.cfg.wake[k]=DEF.cfg.wake[k];for(const k in DEF.cfg.narik)if(S.cfg.narik[k]==null)S.cfg.narik[k]=DEF.cfg.narik[k];for(const k in DEF.cfg.prayer)if(S.cfg.prayer[k]==null)S.cfg.prayer[k]=DEF.cfg.prayer[k]}
+normCfg();
+const used=d=>Object.values(d.done).some(Boolean)||d.narik.mins||d.narik.orders||d.narik.income||(d.sop||'').trim()||(d.note||'').trim()||d.tired||!!d.shift||Object.keys(d.dur).length||Object.keys(d.on).length||(d.order&&d.order.length)||Object.keys(d.names||{}).length||(d.free&&d.free.length)||Object.keys(d.warnHide||{}).length;
+const save=()=>{for(const k in S.days)if(!used(S.days[k])&&k!==date)delete S.days[k];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Penyimpanan penuh/tidak tersedia. Segera Export backup.')}};
+let view='today',date=dstr(new Date()),evalMode='month',evalMonth=date.slice(0,7);
+if(!S.cfg.migratedDay){S.cfg.start='2026-12-12';S.cfg.migratedDay=1;save()}
+const getDay=ds=>{const d=S.days[ds]||(S.days[ds]={shift:'',mode:'template',tired:false,done:{},dur:{},on:{},free:[],warnHide:{},narik:{mins:0,orders:0,income:0},sop:'',note:'',pd:{}});if(d.shift==null)d.shift='';if(d.mode!=='custom')d.mode='template';if(!Array.isArray(d.free))d.free=[];if(!d.warnHide)d.warnHide={};if(d.names==null)d.names={};if(d.order===undefined)d.order=null;if(!d.narik)d.narik={mins:0,orders:0,income:0};return d};
+
+/* Katalog blok: n nama, p pilar, d durasi default, m durasi mode lelah, f=tetap */
+const C={prep:{n:'Bersiap & berangkat kerja',d:60,m:60,f:1},commute:{n:'Perjalanan pulang & transisi',d:30,m:30,f:1},sarap:{n:'Bangun, sarapan, siap-siap',d:30,m:30,f:1},
+ workout:{n:'Workout',p:'sehat',d:60,m:10},english:{n:'Bahasa Inggris',p:'skill',d:30,m:5},finance:{n:'Keuangan & Investasi',p:'skill',d:30,m:5},
+ sop:{n:'Catat 1 poin SOP / leadership',p:'kerja',d:10,m:5},narik:{n:'Narik inDriver',p:'narik',d:60,m:30},wind:{n:'Evaluasi ringan & winding down',d:15,m:5},
+ santai:{n:'Waktu santai (ada batas)',d:30,m:30},bisnis:{n:'Riset bisnis / dagang (opsional)',d:60,m:15},konten:{n:'Konten / affiliate (opsional)',d:60,m:15}};
+const OPT=Object.keys(C).filter(id=>C[id].p);
+const SH={
+ open:{l:'Opening',w:[360,900],pre:[['prep',90,1]],post:[['commute',30,1],['narik',0,1],['workout',60,1],['english',30,1],['sop',10,1],['santai',30,1]]},
+ mid:{l:'Middle',w:[720,1260],pre:[['sarap',30,1],['english',30,1],['finance',30,1],['sop',10,1],['prep',45,1]],post:[['commute',30,1],['wind',15,1],['narik',0,0],['santai',30,1]]},
+ close:{l:'Closing',w:[960,1500],pre:[['sarap',30,1],['workout',60,1],['english',30,1],['finance',20,1],['sop',10,1],['narik',0,0],['prep',60,1]],post:[['commute',30,1],['wind',15,1],['santai',20,1]]},
+ off:{l:'Day Off',w:null,pre:[['sarap',30,1],['workout',75,1],['english',45,1],['finance',45,1],['sop',10,1],['narik',0,1],['bisnis',60,0],['konten',60,0],['santai',60,1]],post:[]}};
+const PR=[['subuh','Sholat Subuh'],['dzuhur','Sholat Dzuhur'],['ashar','Sholat Ashar'],['maghrib','Sholat Maghrib'],['isya','Sholat Isya']];
+const PIL={ibadah:'Ibadah',kerja:'SOP',sehat:'Workout',skill:'Skill',narik:'Narik'};
+const WO=['Push: push-up 4×10–15, pike push-up 3×8, dips kursi 3×10, plank 3×40 dtk','Pull: row handuk/pull-up 4×8, superman 3×12, biceps curl 3×12, dead hang 3×20 dtk','Legs: squat 4×15, lunge 3×10/sisi, glute bridge 3×15, calf raise 3×20','Mobility & Rest: stretching 15–20 mnt, jalan santai, foam roll'];
+const EN=['Vocabulary: 10 kata baru + 1 kalimat contoh tiap kata','Listening/shadowing: 1 video pendek, ulang 3×, tirukan intonasi','Reading: 1 artikel pendek, rangkum 3 kalimat','Speaking: rekam 2 menit cerita harimu, dengarkan ulang'];
+const FI=['Literasi keuangan: anggaran 50/30/20 & dana darurat','Arus kas & modal: catat semua pemasukan-pengeluaran','Laporan keuangan: baca laba rugi & neraca satu emiten','Valuasi ala Buffett: moat, ROE, utang, PER/PBV, margin of safety'];
+function allStreak(){const start=S.cfg.start;let n=0,t=new Date();t.setDate(t.getDate()-1);for(let i=0;i<999;i++){const k=dstr(t);if(k<start)break;const d=S.days[k];if(d&&d.ok===undefined)pillars(k);if(d&&d.ok===true){n++;t.setDate(t.getDate()-1)}else break}return n}
+const applyTheme=()=>{const th=S.cfg.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=th;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=th==='light'?'#f3f7f5':'#0e1513'};
+const setTheme=v=>{S.cfg.theme=v;save();applyTheme();render()};
+let openId=null;const ex=id=>{openId=openId===id?null:id;render()};
+const rot=(ds,a)=>a[Math.floor(new Date(ds).getTime()/864e5)%a.length];
+
+/* ===== Engine tidur lintas-hari + urutan blok custom ===== */
+let wakeMemo={},dayMemo={},calcDepth=0;
+function resetCalc(){wakeMemo={};dayMemo={};calcDepth=0}
+const addDay=(ds,n)=>{const t=new Date(ds+'T00:00:00');t.setDate(t.getDate()+n);return dstr(t)};
+const subuhClock=()=>tm(S.cfg.prayer.subuh);
+const brk=()=>Math.max(0,+S.cfg.subuhBreak||0);
+const targetMin=()=>Math.round((+S.cfg.sleepTarget||8)*60);
+const minMin=()=>Math.round((+S.cfg.sleepMin||7)*60);
+const absAfter=(clock,ref)=>clock+1440*(Math.floor((ref-clock)/1440)+1);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function shiftAt(ds){const d=S.days[ds];if(d&&d.shift&&SH[d.shift])return d.shift;const p=S.days[addDay(ds,-1)];if(p&&p.shift&&SH[p.shift])return p.shift;return 'open'}
+function specOf(sh,id){for(const arr of[sh.pre,sh.post])for(const it of arr)if(it[0]===id)return it;return C[id]&&C[id].p?[id,C[id].d||30,0]:null}
+function nameOf(d,id,def){return(d.names&&d.names[id])||def}
+function isOn(d,id,def){return id in d.on?!!d.on[id]:!!def}
+function durOf(d,id,dd){let u=d.dur[id]!=null?d.dur[id]:(id==='narik'?(S.cfg.narik[d.shift]??60):(dd||C[id].d));if(d.tired&&!C[id].f&&d.dur[id]==null)u=Math.min(u,C[id].m);return Math.max(0,Math.round(u))}
+const freeOf=d=>Array.isArray(d.free)?d.free:[];
+const freeStart=f=>Math.max(0,Math.min(1439,Math.round(+f.s||0)));
+const freeDur=f=>Math.max(0,Math.min(720,Math.round(+f.u||0)));
+function orderOf(ds){const d=S.days[ds];if(!d)return[];const sh=SH[d.shift];if(!sh)return[];const base=sh.pre.map(x=>x[0]);if(sh.w)base.push('work');sh.post.forEach(x=>{if(!base.includes(x[0]))base.push(x[0])});const extra=OPT.filter(id=>!base.includes(id)&&isOn(d,id,0));const all=base.concat(extra);if(!Array.isArray(d.order)||!d.order.length)return all;const out=d.order.filter(id=>all.includes(id));all.forEach(id=>{if(!out.includes(id))out.push(id)});return out.length?out:all}
+function requiredWake(ds){const d=S.days[ds];if(!d)return null;const sh=SH[d.shift];if(!sh)return null;let req=null;
+ if(d.mode==='custom'){
+  if(sh.w){let pre=0;for(const it of sh.pre){const id=it[0];if(!C[id]||!C[id].p||d.on[id]!==true)continue;pre+=durOf(d,id,C[id].d)}req=Math.max(0,sh.w[0]-pre)}
+ }
+ else if(sh.w){const ord=orderOf(ds);let pre=0;for(const id of ord){if(id==='work')break;const sp=specOf(sh,id);if(!sp||!isOn(d,id,sp[2]))continue;pre+=durOf(d,id,sp[1])}req=Math.max(0,sh.w[0]-pre)}
+ for(const f of freeOf(d)){const s=freeStart(f);if(req==null||s<req)req=s}
+ return req}
+function dayWake(ds){
+ if(wakeMemo[ds]!=null)return wakeMemo[ds];
+ const prev=addDay(ds,-1);let w;
+ if(!S.days[prev]||calcDepth>90){w=tm(S.cfg.wake[shiftAt(ds)])}
+ else{
+  calcDepth++;const bp=dayBed(prev);calcDepth--;
+  if(bp==null){w=tm(S.cfg.wake[shiftAt(ds)])}
+  else{
+   const sub=absAfter(subuhClock(),bp);let nat=bp+targetMin();
+   if(sub>bp&&sub<nat)nat+=brk();
+   const req=requiredWake(ds);
+   w=(req!=null?Math.min(nat,absAfter(req,bp)):nat)%1440;
+  }
+ }
+ wakeMemo[ds]=w;return w;
+}
+function sleepBetween(bed,wakeClock){
+ const wakeAbs=absAfter(wakeClock,bed),sub=absAfter(subuhClock(),bed),b=brk();
+ let total=wakeAbs-bed;const segments=[];
+ if(sub>bed&&sub<wakeAbs&&b>0){total-=b;segments.push({s:bed,e:sub,kind:'sleep'},{s:sub,e:sub+b,kind:'pray'},{s:sub+b,e:wakeAbs,kind:'sleep'})}
+ else segments.push({s:bed,e:wakeAbs,kind:'sleep'});
+ return{bed,wake:wakeAbs,total,segments,subuh:sub};
+}
+function sleepSeg(n){const g=n.segments;if(g.length===1)return`Mulai ${hm(g[0].s)} → bangun ${hm(g[0].e)}.`;const pz=g.find(x=>x.kind==='pray')||g[1];return`Mulai ${hm(g[0].s)} → Subuh ${hm(pz.s)} → lanjut sampai ${hm(g[g.length-1].e)}.`}
+function dayBuild(ds){
+ if(dayMemo[ds])return dayMemo[ds];
+ const d=S.days[ds];if(!d)return null;
+ const sh=SH[d.shift];if(!sh)return null;
+ const mode=d.mode==='custom'?'custom':'template';
+ const wake=dayWake(ds),ord=orderOf(ds);
+ const rec={d,sh,wake,blocks:[],off:[],autoSkipped:[],end:wake,bed:wake,mode};
+ let cursor=wake,workPlaced=false;
+ const placeWork=()=>{if(!sh.w||workPlaced)return;rec.blocks.push({id:'work',n:nameOf(d,'work','Kerja · Floor Leader'),s:sh.w[0],e:sh.w[1],u:sh.w[1]-sh.w[0],work:1});workPlaced=true;if(cursor<sh.w[1])cursor=sh.w[1]};
+ if(mode==='custom'){
+  const preIds=sh.pre.map(x=>x[0]),postIds=sh.post.map(x=>x[0]);
+  const extraIds=OPT.filter(id=>!preIds.includes(id)&&!postIds.includes(id));
+  const place=id=>{if(!C[id]||!C[id].p||d.on[id]!==true)return;const u=durOf(d,id,C[id].d);if(!u)return;rec.blocks.push({id,n:nameOf(d,id,C[id].n),p:C[id].p,s:cursor,e:cursor+u,u,fix:C[id].f});cursor+=u};
+  for(const id of preIds){
+   if(!C[id]||!C[id].p||d.on[id]!==true)continue;
+   const u=durOf(d,id,C[id].d);
+   if(sh.w&&!workPlaced&&cursor+u>sh.w[0])placeWork();
+   if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
+   place(id);
+  }
+  if(sh.w&&!workPlaced)placeWork();
+  for(const id of postIds.concat(extraIds)){
+   if(!C[id]||!C[id].p||d.on[id]!==true)continue;
+   if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
+   place(id);
+  }
+ }else{
+  for(const id of ord){
+   if(id==='work'){placeWork();continue}
+   const sp=specOf(sh,id);if(!sp)continue;
+   if(!isOn(d,id,sp[2])){if(!rec.off.includes(id))rec.off.push(id);continue}
+   const u=durOf(d,id,sp[1]);
+   if(sh.w&&!workPlaced&&cursor+u>sh.w[0])placeWork();
+   if(sh.w&&workPlaced&&cursor<sh.w[1])cursor=sh.w[1];
+   rec.blocks.push({id,n:nameOf(d,id,C[id].n),p:C[id].p,s:cursor,e:cursor+u,u,fix:C[id].f});
+   cursor+=u;
+  }
+  if(sh.w&&!workPlaced)placeWork();
+ }
+ for(const f of freeOf(d)){
+  const u=freeDur(f);if(!u)continue;
+  const s=freeStart(f);
+  rec.blocks.push({id:f.id,n:f.n||'Blok bebas',s,e:s+u,u,free:1});
+ }
+ rec.end=rec.blocks.reduce((m,b)=>Math.max(m,b.e),cursor);
+ const nextDs=addDay(ds,1);
+ const reqNext=requiredWake(nextDs);
+ const nextBase=reqNext!=null?reqNext:tm(S.cfg.wake[shiftAt(nextDs)]);
+ const planned=Math.min(tm(S.cfg.bedOff),(nextBase+1440)-targetMin()-brk());
+ const bedOf=end=>Math.max(end,planned);
+ let bed=bedOf(rec.end);
+ if(reqNext!=null&&mode!=='custom'){
+  const latestMin=(reqNext+1440)-minMin()-brk();
+  let guard=0;
+  while(bed>latestMin&&guard++<40){
+   let cand=null;
+   for(const b of rec.blocks){
+    if(b.work||b.pray||b.free)continue;
+    const c=C[b.id];if(!c||c.f||c.p)continue;
+    if(sh.w&&b.s<sh.w[1])continue;
+    if(!cand||b.e>cand.e)cand=b;
+   }
+   const curMax=rec.blocks.reduce((m,b)=>Math.max(m,b.e),sh.w?sh.w[1]:wake);
+   if(!cand||cand.e<curMax)break;
+   rec.blocks=rec.blocks.filter(b=>b!==cand);
+   rec.autoSkipped.push(cand.id);
+   rec.end=rec.blocks.reduce((m,b)=>Math.max(m,b.e),sh.w?sh.w[1]:wake);
+   bed=bedOf(rec.end);
+  }
+ }
+ rec.bed=bed;rec.planned=planned;
+ dayMemo[ds]=rec;return rec;
+}
+function dayBed(ds){const b=dayBuild(ds);return b?b.bed:null}
+function plan(ds){
+ const d=getDay(ds);
+ if(!SH[d.shift])return{d,blocks:[],off:[],warns:[],sleep:{last:null,tonight:null},bed:null,planned:null,autoSkipped:[],noShift:true,santai:null};
+ const bb=dayBuild(ds),prev=addDay(ds,-1);
+ const last=S.days[prev]?sleepBetween(dayBed(prev),dayWake(ds)):null;
+ const tonight=sleepBetween(bb.bed,dayWake(addDay(ds,1)));
+ const blocks=bb.blocks.slice();
+ PR.forEach(([k,n])=>blocks.push({id:'p_'+k,n,p:'ibadah',s:tm(S.cfg.prayer[k]),e:tm(S.cfg.prayer[k])+10,u:10,pray:1,note:k==='subuh'&&shiftAt(ds)==='close'?'Bangun sebentar lalu lanjut tidur':''}));
+ blocks.sort((a,b)=>a.s-b.s);
+ const warns=[];
+ if(tonight.total<minMin())warns.push({k:'sleepTonight',total:tonight});
+ if(last&&last.total<minMin())warns.push({k:'sleepLast',total:last});
+ return{d,blocks,off:bb.off,warns,sleep:{last,tonight},bed:bb.bed,planned:bb.planned,autoSkipped:bb.autoSkipped,santai:blocks.find(b=>b.id==='santai')};
+}
+function pillars(ds){const{d,blocks}=plan(ds),r={};
+ for(const k in PIL){const b=blocks.filter(x=>x.p===k);r[k]=b.length?b.every(x=>d.done[x.id]):null}
+ d.pd=r;const v=Object.values(r).filter(x=>x!==null);d.ok=v.length>0&&v.every(Boolean)}
+function streak(k){const start=S.cfg.start;let n=0,t=new Date();
+ if(dstr(t)>=start){const d0=S.days[dstr(t)];if(!(d0&&d0.pd&&d0.pd[k]===true))t.setDate(t.getDate()-1)}
+ for(let i=0;i<400;i++){const ds=dstr(t);if(ds<start)break;const d=S.days[ds];
+  if(d&&d.pd&&d.pd[k]===true){n++;t.setDate(t.getDate()-1)}else break}return n}
+
+/* aksi */
+const $=s=>document.getElementById(s);
+const today=()=>dstr(new Date());
+const isToday=()=>date===today();
+const canPlan=()=>date>=today();
+function chg(fn,allow=true){if(!allow)return;fn();resetCalc();pillars(date);save();render()}
+const tog=id=>chg(()=>{const d=getDay(date);d.done[id]=!d.done[id]},isToday());
+const setShift=s=>chg(()=>{const d=getDay(date);if(d.shift===s){d.shift='';d.dur={};d.on={};d.done={};d.tired=false;d.order=null;d.names={};d.mode='template';d.free=[];d.warnHide={}}else{d.shift=s;d.dur={};d.on={};d.done={};d.order=null}},canPlan());
+const setMode=m=>chg(()=>{getDay(date).mode=m==='custom'?'custom':'template'},canPlan());
+const hideWarn=k=>{const d=getDay(date);d.warnHide=d.warnHide||{};d.warnHide[k]=true;resetCalc();save();render()};
+const clearWarn=()=>{const d=getDay(date);d.warnHide={};resetCalc();save();render()};
+const addFree=()=>{if(!canPlan())return;const d=getDay(date);const nm=(($('freeName')&&$('freeName').value)||'').trim()||'Blok bebas';const st=($('freeStart')&&$('freeStart').value)||'08:00';const du=Math.max(5,Math.min(720,Math.round(+($('freeDur')&&$('freeDur').value)||60)));d.free=freeOf(d).concat({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,s:tm(st),u:du});resetCalc();pillars(date);save();render()};
+const updFree=(id,k,v)=>{if(!canPlan())return;const d=getDay(date),f=freeOf(d).find(x=>x.id===id);if(!f)return;if(k==='n')f.n=(v||'').trim()||'Blok bebas';else if(k==='s')f.s=tm(v);else if(k==='u')f.u=Math.max(5,Math.min(720,Math.round(+v)||5));resetCalc();pillars(date);save();render()};
+const delFree=id=>{if(!canPlan())return;const d=getDay(date);d.free=freeOf(d).filter(x=>x.id!==id);delete d.done[id];resetCalc();pillars(date);save();render()};
+const tired=()=>chg(()=>{const d=getDay(date);d.tired=!d.tired},canPlan());
+const bump=(id,dl)=>chg(()=>{const p=plan(date).blocks.find(b=>b.id===id);getDay(date).dur[id]=Math.max(0,p.u+dl)},canPlan());
+const setDur=(id,v)=>chg(()=>{const n=Math.max(0,Math.min(720,Math.round(+v)||0));getDay(date).dur[id]=n},canPlan());
+const toggleOpt=id=>chg(()=>{const d=getDay(date),present=plan(date).blocks.some(b=>b.id===id);d.on[id]=!present},canPlan());
+const skipBlk=id=>chg(()=>{getDay(date).on[id]=false},canPlan());
+const moveBlk=(id,dir)=>{if(!canPlan())return;const d=getDay(date);const ord=orderOf(date);const i=ord.indexOf(id);if(i<0)return;const j=i+dir;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];d.order=ord;resetCalc();pillars(date);save();render()};
+const setName=(id,v)=>{if(!canPlan())return;const d=getDay(date);d.names=d.names||{};const t=(v||'').trim();if(t)d.names[id]=t;else delete d.names[id];resetCalc();save();render()};
+
+/* geser blok: sentuh area jam (⠿) lalu tarik, atau drag dengan mouse di mana saja */
+let dragId=null,dragEl=null,dragStartY=0,dragStartX=0,dragMoved=false,lastDragAt=0;
+function dragStart(e,id){
+ if(e.pointerType!=='mouse')return;
+ if(!canPlan()||!SH[getDay(date).shift]||getDay(date).mode==='custom'||id==='work')return;
+ if(!C[id])return;
+ const t=e.target;
+ if(t.closest('input,button,textarea,select,details,a,.ex'))return;
+ dragId=id;dragEl=e.currentTarget;dragStartY=e.clientY;dragStartX=e.clientX;dragMoved=false;
+}
+function dragTarget(y){
+ const cards=[...document.querySelectorAll('.blk[data-id]')].filter(el=>el!==dragEl&&!el.classList.contains('free'));
+ let res=null;
+ for(const el of cards){const r=el.getBoundingClientRect();
+  if(y<r.top+r.height/2)return{id:el.dataset.id,after:false};
+  res={id:el.dataset.id,after:true}}
+ return res;
+}
+function dragMove(e){
+ if(!dragEl)return;
+ const dy=e.clientY-dragStartY,dx=e.clientX-dragStartX;
+ if(!dragMoved){
+  if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;
+  dragMoved=true;dragEl.classList.add('dragging');document.body.classList.add('dragging');
+  try{dragEl.setPointerCapture(e.pointerId)}catch(_){}
+ }
+ e.preventDefault();
+ dragEl.style.transform=`translateY(${dy}px)`;
+ const tg=dragTarget(e.clientY);
+ document.querySelectorAll('.blk.drag-over').forEach(x=>x.classList.remove('drag-over'));
+ if(tg){const el=document.querySelector(`.blk[data-id="${tg.id}"]`);if(el)el.classList.add('drag-over')}
+}
+function applyReorder(id,targetId,after){
+ const ord=orderOf(date).filter(x=>x!==id);
+ let idx=ord.length;
+ if(targetId){const ti=ord.indexOf(targetId);if(ti>=0)idx=ti+(after?1:0)}
+ ord.splice(Math.max(0,Math.min(idx,ord.length)),0,id);
+ const d=getDay(date);d.order=ord;resetCalc();pillars(date);save();render();
+}
+function dragFinish(e,commit){
+ if(!dragEl)return;
+ const id=dragId,el=dragEl,moved=dragMoved;
+ const tg=moved?dragTarget(e.clientY):null;
+ el.style.transform='';el.classList.remove('dragging');
+ document.body.classList.remove('dragging');
+ document.querySelectorAll('.blk.drag-over').forEach(x=>x.classList.remove('drag-over'));
+ dragId=null;dragEl=null;dragMoved=false;
+ if(!commit||!moved)return;
+ lastDragAt=Date.now();
+ applyReorder(id,tg?tg.id:null,tg?tg.after:false);
+}
+
+/* sentuh: tahan kartu (atau langsung area jam) lalu geser */
+let touchInfo=null;
+function touchCardStart(e){
+ if(dragEl||!canPlan()||!SH[getDay(date).shift]||getDay(date).mode==='custom')return;
+ const t=e.target;
+ if(t.closest('input,button,textarea,select,details,a,.ex'))return;
+ const card=t.closest('.blk[data-id]');
+ if(!card||card.dataset.id==='work'||card.classList.contains('free')||!C[card.dataset.id])return;
+ const tc=e.touches[0];if(!tc)return;
+ touchInfo={card,id:card.dataset.id,x:tc.clientX,y:tc.clientY,moved:false,active:false,timer:null};
+ if(t.closest('.grab'))activateTouchDrag();
+ else touchInfo.timer=setTimeout(()=>{if(touchInfo&&!touchInfo.moved)activateTouchDrag()},280);
+}
+function activateTouchDrag(){
+ if(!touchInfo)return;
+ touchInfo.active=true;
+ dragId=touchInfo.id;dragEl=touchInfo.card;dragStartY=touchInfo.y;dragStartX=touchInfo.x;dragMoved=true;
+ dragEl.classList.add('dragging');document.body.classList.add('dragging');lastDragAt=Date.now();
+ try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+}
+function touchMove(e){
+ if(!touchInfo)return;
+ const tc=e.touches[0];if(!tc)return;
+ if(!touchInfo.active){
+  if(Math.abs(tc.clientX-touchInfo.x)>8||Math.abs(tc.clientY-touchInfo.y)>8){clearTimeout(touchInfo.timer);touchInfo=null}
+  return;
+ }
+ e.preventDefault();
+ if(Math.abs(tc.clientY-touchInfo.y)>8)touchInfo.moved=true;
+ const dy=tc.clientY-touchInfo.y;
+ dragEl.style.transform=`translateY(${dy}px)`;
+ const tg=dragTarget(tc.clientY);
+ document.querySelectorAll('.blk.drag-over').forEach(x=>x.classList.remove('drag-over'));
+ if(tg){const el=document.querySelector(`.blk[data-id="${tg.id}"]`);if(el)el.classList.add('drag-over')}
+}
+function touchEnd(e){
+ if(!touchInfo)return;
+ const ti=touchInfo;touchInfo=null;clearTimeout(ti.timer);
+ const tc=e.changedTouches&&e.changedTouches[0];
+ if(ti.active){if(ti.moved&&tc)dragFinish({clientY:tc.clientY},true);else dragFinish({clientY:ti.y},false)}
+}
+const openBlk=id=>{if(Date.now()-lastDragAt<350)return;ex(id)};
+if(document.addEventListener){
+ document.addEventListener('touchstart',touchCardStart,{passive:false});
+ document.addEventListener('touchmove',touchMove,{passive:false});
+ document.addEventListener('touchend',touchEnd);
+ document.addEventListener('touchcancel',touchEnd);
+ document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')dragMove(e)},{passive:false});
+ document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')dragFinish(e,true)});
+ document.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')dragFinish(e,false)});
+}
+const move=n=>{const t=new Date(date+'T00:00:00');t.setDate(t.getDate()+n);date=dstr(t);render()};
+const field=(k,v)=>{if(!isToday())return;getDay(date)[k]=v;save()};
+const narikF=(k,v)=>{if(!isToday())return;getDay(date).narik[k]=+v||0;save();render()};
+
+async function fetchPrayer(){
+ const cf=S.cfg;try{const r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(cf.city)}&country=${encodeURIComponent(cf.country)}&method=20`);
+  const j=await r.json(),t=j.data.timings;cf.prayer={subuh:t.Fajr.slice(0,5),dzuhur:t.Dhuhr.slice(0,5),ashar:t.Asr.slice(0,5),maghrib:t.Maghrib.slice(0,5),isya:t.Isha.slice(0,5)};
+  cf.pdate=dstr(new Date());save();render();return true}catch(e){return false}}
+async function fetchBtn(){const ok=await fetchPrayer();alert(ok?'Jadwal sholat diperbarui.':'Gagal mengambil jadwal (offline?). Isi manual di bawah.')}
+
+/* render */
+const NAV=[['today','Hari ini'],['eval','Evaluasi'],['set','Atur']];
+function render(){resetCalc();$('nav').innerHTML=NAV.map(([k,l])=>`<button class="${view===k?'on':''}" onclick="view='${k}';render()">${l}</button>`).join('');
+ $('app').innerHTML=view==='today'?vToday():view==='eval'?vEval():vSet()}
+
+function vToday(){
+ const td=dstr(new Date()),T=getDay(td);pillars(td);
+ const p=plan(date),d=p.d;pillars(date);
+ const isTd=date===td,isPast=date<td;
+ const started=td>=S.cfg.start;
+ const ys=allStreak(),live=started&&T.ok===true,n=started?(ys+(live?1:0)):0;
+ const act=Object.entries(T.pd).filter(([,v])=>v!==null),pct=act.length?Math.round(act.filter(([,v])=>v).length/act.length*100):0;
+ const dt=new Date(date).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'});
+ const todayStr=new Date(td).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'});
+ let h=`<div class="hero ${live?'live':''}">
+ <div class="hero-top"><span class="lb">DAY</span><span class="hero-date">${todayStr}</span></div>
+ <div class="big">${n}<small>hari</small></div>
+ ${!live&&ys>0?`<div class="msg">Selesaikan hari ini agar streak tidak putus</div>`:''}
+ <div class="hero-cap"><span>Progres pilar hari ini</span><b>${pct}%</b></div>
+ <div class="bar"><i style="width:${pct}%"></i></div>
+ <div class="dots" style="--n:${act.length||1}">${act.length?act.map(([k,v])=>`<span class="${v?'ok':''}"><i>${v?'✓':'○'}</i>${PIL[k]}</span>`).join(''):'<span class="mu" style="grid-column:1/-1">Belum ada pilar aktif</span>'}</div></div>
+ <div class="datenav"><button onclick="move(-1)" aria-label="Hari sebelumnya">‹</button><span>${dt}</span><button onclick="move(1)" aria-label="Hari berikutnya">›</button></div>
+ ${!isTd?`<div class="mu" style="text-align:center;margin:-4px 0 10px">${isPast?'Hari sudah lewat · terkunci':'Mode rencana · centang hanya bisa di hari ini'}</div>`:''}
+ <div class="seg">${Object.entries(SH).map(([k,v])=>`<button class="${d.shift===k?'on':''}" ${isPast?'disabled':''} onclick="setShift('${k}')" aria-pressed="${d.shift===k}">${v.l}</button>`).join('')}</div>
+ ${d.shift?`<div class="seg two" style="margin-top:8px"><button class="${d.mode!=='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('template')" aria-pressed="${d.mode!=='custom'}">Template</button><button class="${d.mode==='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('custom')" aria-pressed="${d.mode==='custom'}">Custom</button></div>`:''}
+ ${d.shift&&d.mode!=='custom'?`<button class="full ${d.tired?'on':''}" ${isPast?'disabled':''} onclick="tired()">${d.tired?'Mode Lelah aktif':'Mode Lelah'}</button>`:''}<div style="height:14px"></div>`;
+ if(!d.shift){h+=`<div class="card" style="text-align:center;padding:26px 14px"><b>Belum ada shift</b><div class="mu" style="margin:6px 0 12px">Pilih shift di atas untuk mulai. Tap shift aktif sekali lagi untuk mengosongkannya.</div>
+  <div class="seg two"><button class="${d.mode!=='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('template')">Template otomatis</button><button class="${d.mode==='custom'?'on':''}" ${isPast?'disabled':''} onclick="setMode('custom')">Custom kosong</button></div>
+  <div class="mu" style="margin-top:10px">${d.mode==='custom'?'Mode custom: setelah shift dipilih, hanya kerja & ibadah yang tampil. Tambah blok sendiri lewat bagian Blok bebas. Day Off = tanpa kerja.':'Mode template: jadwal otomatis lengkap (olahraga, belajar, keuangan, santai) menyesuaikan tidur.'}</div></div>`;return h}
+ const warns=p.warns.filter(w=>!(d.warnHide&&d.warnHide[w.k]));
+ warns.forEach(w=>{const hrs=(w.total.total/60).toFixed(1);
+  if(w.k==='sleepTonight'){h+=`<div class="warn"><button class="warn-x" onclick="hideWarn('${w.k}')" aria-label="Sembunyikan peringatan">×</button><b>Tidur malam ini kurang.</b> Hanya ${hrs} jam (minimum ${S.cfg.sleepMin} jam, target ${S.cfg.sleepTarget} jam). ${sleepSeg(w.total)}<div class="seg two">
+   <button ${isPast?'disabled':''} onclick="tired()">Mode Lelah</button><button ${isPast?'disabled':''} onclick="move(1)">Atur besok</button></div></div>`}
+  else{h+=`<div class="warn"><button class="warn-x" onclick="hideWarn('${w.k}')" aria-label="Sembunyikan peringatan">×</button><b>Tidur semalam kurang.</b> Hanya ${hrs} jam (minimum ${S.cfg.sleepMin} jam). ${sleepSeg(w.total)}<div class="mu" style="margin-top:6px">Tidur lebih awal malam ini agar tidak menumpuk.</div></div>`}
+ });
+ const hidWarn=Object.keys(d.warnHide||{}).length;
+ p.blocks.forEach(b=>{const dn=d.done[b.id],canEdit=!b.pray&&!b.free,canDrag=canEdit&&!b.work&&!isPast&&d.mode!=='custom';
+  h+=`<div class="card blk ${b.work?'work':''} ${b.pray?'pray':''} ${b.free?'free':''} ${dn?'done':''}" data-id="${b.id}" ${canDrag?`onpointerdown="dragStart(event,'${b.id}')"`:''}><div class="t${canDrag?' grab':''}">${hm(b.s)}<span>${b.work?'–'+hm(b.e):dur(b.u)}${canDrag?' <i class="grip">⠿</i>':''}</span></div>
+  <div class="n" ${canEdit?`onclick="openBlk('${b.id}')"`:''}>${b.n}${b.note?`<div class="mu">${b.note}</div>`:''}</div>
+  ${b.work?'<span></span>':`<input type="checkbox" ${dn?'checked':''} ${isTd?'':'disabled'} onchange="tog('${b.id}')" aria-label="Selesai">`}</div>`;
+  if(openId===b.id&&canEdit){let g='';
+   if(b.id==='workout')g=b.u<20?'Stretching 10 mnt: leher, bahu, pinggul, hamstring.':rot(date,WO);
+   if(b.id==='english')g=rot(date,EN);if(b.id==='finance')g=rot(date,FI);
+   if(b.id==='santai')g='Berhenti jam '+hm(b.e)+' agar jam tidur aman.';
+   h+=`<div class="ex"><label style="margin-top:0">Nama blok</label><input value="${esc(b.n)}" ${isPast?'disabled':''} onchange="setName('${b.id}',this.value)">
+   ${g?g+'<br>':''}
+   ${b.work?'':`<label>Durasi (menit)</label><div class="step"><button ${isPast?'disabled':''} onclick="bump('${b.id}',-5)" aria-label="Kurangi 5 menit">−</button><div><input type="number" inputmode="numeric" min="0" max="720" step="1" value="${b.u}" ${isPast?'disabled':''} onchange="setDur('${b.id}',this.value)"><div class="mu" style="font-size:11px;margin-top:2px">menit</div></div><button ${isPast?'disabled':''} onclick="bump('${b.id}',5)" aria-label="Tambah 5 menit">+</button></div>
+   ${canDrag?'<div class="mu" style="margin:6px 0">Tahan kartu (atau area jam ⠿) lalu geser ke atas/bawah untuk mengubah urutan.</div>':''}
+   <button class="full" ${isPast?'disabled':''} onclick="skipBlk('${b.id}')">Lewati blok ini</button>`}
+   </div>`}});
+ const tn=p.sleep.tonight,ln=p.sleep.last,lowS=tn.total<minMin();
+ h+=`<div class="card" style="border-left:4px solid var(--mu)"><div class="row sp"><b>Tidur malam ini</b><b style="${lowS?'color:var(--rd)':''}">${(tn.total/60).toFixed(1)} jam</b></div>
+  <div class="mu">${sleepSeg(tn)}</div><div class="mu" style="margin-top:2px">Target ${S.cfg.sleepTarget} jam · minimum ${S.cfg.sleepMin} jam</div>
+  ${ln?`<div class="mu" style="margin-top:6px">Semalam: ${(ln.total/60).toFixed(1)} jam · ${hm(ln.segments[0].s)}–${hm(ln.segments[ln.segments.length-1].e)}</div>`:''}
+  ${p.autoSkipped.length?`<div class="mu" style="margin-top:6px;color:var(--rd)">Dilewati otomatis demi tidur: ${p.autoSkipped.map(id=>C[id].n).join(', ')}</div>`:''}
+  ${hidWarn?`<div class="mu" style="margin-top:6px">Peringatan tidur disembunyikan. <button class="lnk" onclick="clearWarn()">Tampilkan</button></div>`:''}</div>`;
+ const nk=d.narik;
+ h+=`<details><summary>Log narik inDriver</summary><div><div class="g3"><div><label>Menit</label><input type="number" min="0" value="${nk.mins}" ${isTd?'':'disabled'} onchange="narikF('mins',this.value)"></div>
+ <div><label>Orderan</label><input type="number" min="0" value="${nk.orders}" ${isTd?'':'disabled'} onchange="narikF('orders',this.value)"></div><div><label>Rupiah</label><input type="number" min="0" value="${nk.income}" ${isTd?'':'disabled'} onchange="narikF('income',this.value)"></div></div>
+</div></details>
+ <details><summary>Catatan hari ini</summary><div><label>1 poin SOP / leadership</label><textarea rows="2" ${isTd?'':'disabled'} onchange="field('sop',this.value)">${d.sop}</textarea>
+ <label>Catatan bebas</label><textarea rows="2" ${isTd?'':'disabled'} onchange="field('note',this.value)">${d.note}</textarea></div></details>`;
+ if(d.mode==='custom')h+=`<div class="mu" style="margin:2px 0 8px">Mode custom: hanya kerja & ibadah yang dijadwalkan otomatis. Pilih blok pilar atau tambahkan blok bebas di bawah.</div>`;
+ const optAct=OPT.filter(id=>p.blocks.some(b=>b.id===id));
+ h+=`<details><summary>Blok opsional pilar (${optAct.length}/${OPT.length})</summary><div class="g2">${OPT.map(id=>{const act=optAct.includes(id);return `<button class="${act?'on':''}" ${isPast?'disabled':''} onclick="toggleOpt('${id}')" aria-pressed="${act}">${act?'✓ ':''}${C[id].n} · ${PIL[C[id].p]}</button>`}).join('')}</div>
+  <div class="mu" style="margin-top:8px">Blok pilar otomatis menambah chip pilar di header & evaluasi. Berbeda dari Blok bebas yang tidak dihitung pilar.</div></details>`;
+ h+=`<details><summary>Blok bebas${d.free.length?' ('+d.free.length+')':''}</summary><div>
+  ${d.free.map(f=>`<div class="frow"><input value="${esc(f.n||'Blok bebas')}" ${isPast?'disabled':''} onchange="updFree('${f.id}','n',this.value)" aria-label="Nama blok bebas">
+   <div class="g2"><div><label>Mulai</label><input type="time" value="${hm(freeStart(f))}" ${isPast?'disabled':''} onchange="updFree('${f.id}','s',this.value)"></div>
+   <div><label>Durasi (menit)</label><input type="number" inputmode="numeric" min="5" max="720" step="5" value="${freeDur(f)}" ${isPast?'disabled':''} onchange="updFree('${f.id}','u',this.value)"></div></div>
+   <button class="full" ${isPast?'disabled':''} onclick="delFree('${f.id}')" style="color:var(--rd)">Hapus blok</button></div>`).join('')}
+  <div class="fadd"><label>Nama blok</label><input id="freeName" placeholder="Blok bebas" ${isPast?'disabled':''}>
+   <div class="g2"><div><label>Mulai</label><input id="freeStart" type="time" value="08:00" ${isPast?'disabled':''}></div>
+   <div><label>Durasi (menit)</label><input id="freeDur" type="number" inputmode="numeric" min="5" max="720" step="5" value="60" ${isPast?'disabled':''}></div></div>
+   <button class="full" ${isPast?'disabled':''} onclick="addFree()">+ Tambah blok bebas</button></div></div></details>`;
+ const nonPillarOff=p.off.filter(id=>!C[id].p);
+ if(nonPillarOff.length&&d.mode!=='custom')h+=`<details><summary>Blok opsional lain</summary><div class="g2">${nonPillarOff.map(id=>`<button ${isPast?'disabled':''} onclick="toggleOpt('${id}')">+ ${C[id].n.replace(' (opsional)','')}</button>`).join('')}</div></details>`;
+ return h}
+
+const sum=(rows,f)=>rows.reduce((a,r)=>a+f(r),0);
+function stats(rows){rows=rows.filter(([,d])=>used(d));const c=(k,pred)=>rows.filter(([,d])=>pred(d)).length;
+ const dn=(d,id)=>!!d.done[id];
+ return{n:rows.length,ibadah:c(0,d=>d.pd&&d.pd.ibadah===true),kerja:c(0,d=>d.pd&&d.pd.kerja===true),workout:c(0,d=>dn(d,'workout')),
+ study:sum(rows,([,d])=>['english','finance'].reduce((a,id)=>a+(d.done[id]?(d.dur[id]||(id==='english'?30:30)):0),0)),
+ sop:c(0,d=>d.sop&&d.sop.trim()),nm:sum(rows,([,d])=>d.narik.mins),no:sum(rows,([,d])=>d.narik.orders),ni:sum(rows,([,d])=>d.narik.income)}}
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+function vEval(){
+ const ym=evalMonth,yr=ym.slice(0,4),all=Object.entries(S.days);
+ let h=`<h1>Evaluasi</h1><div class="card"><div class="mu">Streak per pilar (hari beruntun)</div><div class="dots" style="margin-top:8px">${Object.entries(PIL).map(([k,l])=>`<span class="ok">${l}<br><b>${streak(k)}</b></span>`).join('')}</div></div><div class="seg two" style="margin:10px 0"><button class="${evalMode==='month'?'on':''}" onclick="evalMode='month';render()">Bulanan</button><button class="${evalMode==='year'?'on':''}" onclick="evalMode='year';render()">Tahunan</button></div>`;
+ if(evalMode==='month'){const s=stats(all.filter(([k])=>k.startsWith(ym))),f=S.fin[ym]||{};
+  h+=`<input type="month" value="${ym}" onchange="evalMonth=this.value;render()">
+  <div class="card" style="margin-top:10px"><table>
+  <tr><td>Hari tercatat</td><td>${s.n}</td></tr><tr><td>Hari ibadah lengkap</td><td>${s.ibadah}</td></tr><tr><td>Hari catat SOP</td><td>${s.sop}</td></tr>
+  <tr><td>Sesi workout</td><td>${s.workout}</td></tr><tr><td>Jam belajar skill</td><td>${(s.study/60).toFixed(1)}</td></tr>
+  <tr><td>Total narik</td><td>${dur(s.nm)}</td></tr><tr><td>Orderan</td><td>${s.no}</td></tr><tr><td>Pendapatan narik</td><td>${rp(s.ni)}</td></tr></table></div>
+  <h2>Keuangan bulan ini</h2><div class="card"><div class="g3"><div><label>Tabungan</label><input type="number" value="${f.sv||0}" onchange="finF('sv',this.value)"></div>
+  <div><label>Modal</label><input type="number" value="${f.md||0}" onchange="finF('md',this.value)"></div><div><label>Investasi</label><input type="number" value="${f.iv||0}" onchange="finF('iv',this.value)"></div></div>
+  <label>Catatan bisnis / affiliate</label><textarea rows="3" onchange="finF('bz',this.value,1)">${f.bz||''}</textarea></div>
+  <h2>Catatan SOP bulan ini</h2>${all.filter(([k,d])=>k.startsWith(ym)&&d.sop).sort().map(([k,d])=>`<div class="card"><span class="mu">${k.slice(8)}</span> ${d.sop.replace(/</g,'&lt;')}</div>`).join('')||'<div class="mu">Belum ada catatan.</div>'}`}
+ else{h+=`<div class="tbl card"><table><tr><th>Bulan</th><th>Ibadah</th><th>Workout</th><th>Belajar</th><th>Narik</th><th>Rp</th></tr>`;
+  for(let m=1;m<=12;m++){const k=yr+'-'+pad(m),s=stats(all.filter(([x])=>x.startsWith(k)));h+=`<tr><td>${k}</td><td>${s.ibadah}</td><td>${s.workout}</td><td>${(s.study/60).toFixed(0)}j</td><td>${dur(s.nm)}</td><td>${s.ni?Math.round(s.ni/1000)+'rb':'-'}</td></tr>`}
+  h+=`</table></div><div class="row"><button onclick="yearAdd(-1)">‹ ${+yr-1}</button><button onclick="yearAdd(1)">${+yr+1} ›</button></div>`}
+ return h}
+const finF=(k,v,t)=>{(S.fin[evalMonth]=S.fin[evalMonth]||{})[k]=t?v:(+v||0);save()};
+const yearAdd=n=>{evalMonth=(+evalMonth.slice(0,4)+n)+evalMonth.slice(4);render()};
+
+function vSet(){const c=S.cfg;
+ return`<h1>Pengaturan</h1><h2>Tema</h2><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['','Otomatis'],['dark','Gelap'],['light','Terang']].map(([v,l])=>`<button class="${(c.theme||'')===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div><h2>Tanggal mulai perjalanan</h2><input type="date" value="${c.start}" onchange="S.cfg.start=this.value;save()">
+ <h2>Jam bangun dasar per tipe hari</h2><div class="mu">Dipakai sebagai titik awal. Setelah itu jam bangun mengikuti kebutuhan tidur (kemarin → hari ini → besok).</div><div class="g2">${Object.entries(SH).map(([k,v])=>`<div><label>${v.l}</label><input type="time" value="${c.wake[k]}" onchange="S.cfg.wake['${k}']=this.value;save();render()"></div>`).join('')}</div>
+ <h2>Kebutuhan tidur</h2><div class="g2"><div><label>Target tidur (jam)</label><input type="number" min="6" max="10" step="0.5" value="${c.sleepTarget}" onchange="S.cfg.sleepTarget=+this.value;save();render()"></div><div><label>Minimum sehat (jam)</label><input type="number" min="5" max="9" step="0.5" value="${c.sleepMin}" onchange="S.cfg.sleepMin=+this.value;save();render()"></div><div><label>Jam tidur dasar Day Off</label><input type="time" value="${c.bedOff}" onchange="S.cfg.bedOff=this.value;save();render()"></div><div><label>Jeda bangun Subuh (menit)</label><input type="number" min="0" max="60" step="5" value="${c.subuhBreak}" onchange="S.cfg.subuhBreak=+this.value;save();render()"></div></div>
+ <div class="mu">Rujukan: National Sleep Foundation — usia 18–25 tahun butuh 7–9 jam. Tidur dijaga minimal, blok lain menyesuaikan.</div>
+ <h2>Durasi default narik (menit)</h2><div class="g2">${Object.entries(SH).map(([k,v])=>`<div><label>${v.l}</label><input type="number" min="15" step="15" value="${c.narik[k]}" onchange="S.cfg.narik['${k}']=+this.value;save()"></div>`).join('')}</div>
+ <h2>Jadwal sholat</h2><div class="g2"><div><label>Kota</label><input value="${c.city}" onchange="S.cfg.city=this.value;save()"></div><div><label>Negara</label><input value="${c.country}" onchange="S.cfg.country=this.value;save()"></div></div>
+ <button style="margin:8px 0" onclick="fetchBtn()">Ambil otomatis (Aladhan)</button><div class="mu">${c.pdate?'Terakhir diperbarui '+c.pdate+'. ':''}Offline? Isi manual:</div>
+ <div class="g3">${PR.map(([k,n])=>`<div><label>${n.replace('Sholat ','')}</label><input type="time" value="${c.prayer[k]}" onchange="S.cfg.prayer['${k}']=this.value;save()"></div>`).join('')}</div>
+ <h2>Backup data</h2><div class="row wrap"><button onclick="exp()">Export JSON</button><button onclick="$('imp').click()">Import JSON</button><button onclick="reset()" style="color:var(--rd)">Hapus semua data</button></div>
+ <input type="file" id="imp" accept=".json,application/json" hidden onchange="imp(this.files[0])"><p class="mu" style="margin-top:8px">Data tersimpan di browser ini. Export berkala agar aman saat ganti HP atau bersihkan cache.</p>`}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='life-os-backup-'+dstr(new Date())+'.json';a.click()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.cfg||!j.days)throw 0;S=j;normCfg();resetCalc();save();render();alert('Import berhasil.')}catch(e){alert('File tidak valid.')}};r.readAsText(f)}
+function reset(){if(confirm('Hapus semua data? Pastikan sudah export.')){S=JSON.parse(JSON.stringify(DEF));save();render()}}
+
+applyTheme();if(S.cfg.pdate!==dstr(new Date()))fetchPrayer();
+resetCalc();pillars(date);render();
+</script>
+</body>
+</html>
